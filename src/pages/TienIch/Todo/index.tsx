@@ -1,60 +1,83 @@
-import React, { useState } from 'react';
-import { connect } from 'umi';
-import { Input, Button, List } from 'antd';
+import { Button, Input, List } from 'antd';
+import { useDispatch, useSelector } from 'umi';
+import { useEffect, useState } from 'react';
 
-const Todo = ({ dispatch, list }: any) => {
-  const [value, setValue] = useState('');
+/**
+ * Component Todo List
+ * - Cho phép thêm và xóa công việc
+ * - Dữ liệu được lưu vào localStorage
+ */
+const TodoPage = () => {
+  const dispatch = useDispatch();
+  const todos = useSelector((state: any) => state.todo.list);
 
-  const addTodo = () => {
-    if (!value) return;
+  // State lưu nội dung input
+  const [text, setText] = useState('');
+
+  /**
+   * Load danh sách công việc từ localStorage khi component mount
+   */
+  useEffect(() => {
+    dispatch({ type: 'todo/loadFromStorage' });
+  }, []);
+
+  /**
+   * Thêm công việc mới
+   */
+  const handleAdd = () => {
+    if (!text.trim()) return;
+
     dispatch({
-      type: 'todo/add',
-      payload: value,
+      type: 'todo/addTodo',
+      payload: text,
     });
-    setValue('');
+
+    setText('');
   };
 
-  const removeTodo = (index: number) => {
+  /**
+   * Xóa công việc theo index
+   */
+  const handleDelete = (index: number) => {
     dispatch({
-      type: 'todo/remove',
+      type: 'todo/removeTodo',
       payload: index,
     });
   };
 
   return (
-    <div style={{ padding: 24 }}>
+    <>
       <h2>Todo List</h2>
 
       <Input
         placeholder="Nhập công việc..."
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
         style={{ width: 300, marginRight: 8 }}
       />
-      <Button type="primary" onClick={addTodo}>
+
+      <Button type="primary" onClick={handleAdd}>
         Thêm
       </Button>
 
       <List
-        style={{ marginTop: 16, width: 400 }}
+        style={{ marginTop: 20, width: 400 }}
         bordered
-        dataSource={list}
-        renderItem={(item, index) => (
+        dataSource={todos}
+        renderItem={(item: string, index: number) => (
           <List.Item
             actions={[
-              <a key="delete" onClick={() => removeTodo(index)}>
+              <Button danger onClick={() => handleDelete(index)}>
                 Xóa
-              </a>,
+              </Button>,
             ]}
           >
             {item}
           </List.Item>
         )}
       />
-    </div>
+    </>
   );
 };
 
-export default connect(({ todo }: any) => ({
-  list: todo.list,
-}))(Todo);
+export default TodoPage;

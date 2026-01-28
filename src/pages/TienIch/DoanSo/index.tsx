@@ -1,65 +1,80 @@
-import React, { useState } from 'react';
-import { connect } from 'umi';
-import { InputNumber, Button, Alert } from 'antd';
+import { Button, Input } from 'antd';
+import { useDispatch, useSelector } from 'umi';
+import { useState } from 'react';
 
-const DoanSo = ({ dispatch, doanso }: any) => {
-  const [value, setValue] = useState<number | null>(null);
+/**
+ * Component Đoán Số
+ * - Người dùng nhập số để đoán
+ * - Hiển thị kết quả đúng / cao / thấp
+ * - Giới hạn số lần đoán
+ */
+const DoanSoPage = () => {
+  const dispatch = useDispatch();
 
-  const guess = () => {
-    if (value === null) return;
+  // Lấy state từ model doanso
+  const { attempts, maxAttempts, message, gameOver } = useSelector(
+    (state: any) => state.doanso,
+  );
+
+  // State lưu số người dùng nhập
+  const [value, setValue] = useState<number | undefined>();
+
+  /**
+   * Gửi số đoán lên model xử lý
+   */
+  const handleGuess = () => {
+    if (value === undefined) return;
+
     dispatch({
       type: 'doanso/guess',
       payload: value,
     });
+
+    setValue(undefined);
   };
 
-  const reset = () => {
+  /**
+   * Reset lại game Đoán Số
+   */
+  const handleReset = () => {
     dispatch({
       type: 'doanso/reset',
     });
-    setValue(null);
   };
 
   return (
-    <div style={{ padding: 24, maxWidth: 400 }}>
-      <h2>🎯 Trò chơi đoán số</h2>
+    <>
+      <h2>Trò chơi Đoán Số</h2>
 
-      <p>Hệ thống đã sinh một số từ <b>1 đến 100</b>. Bạn có <b>10 lượt</b> để đoán.</p>
+      <p>
+        Số lần đoán: {attempts} / {maxAttempts}
+      </p>
 
-      <InputNumber
-        min={1}
-        max={100}
+      <Input
+        type="number"
+        placeholder="Nhập số bạn đoán..."
         value={value}
-        onChange={setValue}
-        style={{ width: '100%', marginBottom: 12 }}
+        onChange={(e) => setValue(Number(e.target.value))}
+        style={{ width: 200, marginRight: 8 }}
+        disabled={gameOver}
       />
 
-      <div style={{ display: 'flex', gap: 8 }}>
-        <Button type="primary" onClick={guess}>
-          Đoán
-        </Button>
-        <Button onClick={reset}>
-          Chơi lại
-        </Button>
-      </div>
+      <Button type="primary" onClick={handleGuess} disabled={gameOver}>
+        Đoán
+      </Button>
 
-      {doanso.message && (
-        <Alert
-          style={{ marginTop: 16 }}
-          message={doanso.message}
-          type={doanso.gameOver ? 'success' : 'info'}
-        />
+      <Button style={{ marginLeft: 8 }} onClick={handleReset}>
+        Chơi lại
+      </Button>
+
+      {/* Hiển thị thông báo kết quả */}
+      {message && (
+        <p style={{ marginTop: 16, fontWeight: 'bold' }}>
+          {message}
+        </p>
       )}
-
-      <p style={{ marginTop: 12 }}>
-        Lượt đã dùng: {doanso.attempts} / {doanso.maxAttempts}
-      </p>
-    </div>
+    </>
   );
 };
 
-export default connect(({ doanso }: any) => ({
-  doanso,
-}))(DoanSo);
-
-
+export default DoanSoPage;
