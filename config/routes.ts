@@ -77,6 +77,23 @@
 		path: '/',
 	},
 	{
+  path: '/tien-ich',
+  name: 'Tiện ích',
+  routes: [
+    {
+      path: '/tien-ich/doan-so',
+      name: 'Đoán Số',
+      component: './TienIch/DoanSo',
+    },
+    {
+      path: '/tien-ich/todo',
+      name: 'Todo List',
+      component: './TienIch/Todo',
+    },
+  ],
+},
+
+	{
 		path: '/403',
 		component: './exception/403/403Page',
 		layout: false,
@@ -89,4 +106,6 @@
 	{
 		component: './exception/404',
 	},
+
+
 ];
